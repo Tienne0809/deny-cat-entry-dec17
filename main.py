@@ -50,7 +50,10 @@ def box(x0, y0, x1, y1):
 
 
 def font(path, size):
-    return ImageFont.truetype(path, size * S)
+    try:
+        return ImageFont.truetype(path, size * S)
+    except OSError:
+        return ImageFont.load_default(size=size * S)
 
 
 class Scene:
@@ -322,8 +325,9 @@ class Scene:
             paths.append("/output/entry.png")
         except OSError:
             pass
-        paths.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                  "entry.png"))
+        if not paths:
+            paths.append(os.path.join(
+                os.path.dirname(os.path.abspath(__file__)), "entry.png"))
         for p in paths:
             out.save(p, "PNG", optimize=True)
         print("wrote", paths, out.size)
